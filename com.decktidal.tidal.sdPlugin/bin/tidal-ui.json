@@ -1,0 +1,27 @@
+{
+  "_help": "Names TIDAL shows for its buttons, as Windows accessibility reports them. Shuffle, repeat and like are found by where they sit in the player bar, so these only matter for the radio steps and for telling repeat-one apart. Each entry is a list: add the new wording if TIDAL changes it (old and new can both stay). Saved changes are picked up within a second, no reinstall needed.",
+  "shuffle": [
+    "Shuffle"
+  ],
+  "repeat": [
+    "Repeat"
+  ],
+  "repeatOne": [
+    "Repeat one"
+  ],
+  "options": [
+    "Show options"
+  ],
+  "radioMenuItem": [
+    "Go to track radio"
+  ],
+  "radioPageLabel": [
+    "Track radio"
+  ],
+  "pagePlay": [
+    "Play"
+  ],
+  "lyricsTab": [
+    "Lyrics"
+  ]
+}

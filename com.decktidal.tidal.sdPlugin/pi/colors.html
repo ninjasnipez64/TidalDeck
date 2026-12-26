@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body { font-family: "Segoe UI", sans-serif; font-size: 9pt; color: #d8d8d8; background: #2d2d2d; margin: 0; padding: 8px 10px; }
+  h3 { font-size: 9pt; font-weight: 600; color: #e8e8e8; margin: 10px 0 4px; }
+  .color { background: #262626; border-radius: 4px; padding: 6px 8px; margin: 6px 0; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .head label { flex: 1; min-width: 0; color: #cfcfcf; }
+  .head .desc { display: block; color: #8a8a8a; font-size: 8pt; }
+  input[type=color] { flex: none; width: 34px; height: 24px; border: 1px solid #555; border-radius: 3px; padding: 0; background: none; cursor: pointer; }
+  input[type=text] { flex: none; width: 64px; background: #3d3d3d; color: #e6e6e6; border: 1px solid #4a4a4a; border-radius: 3px; padding: 2px 4px; font: inherit; text-transform: lowercase; }
+  .ch { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .ch b { width: 10px; font-weight: 600; }
+  .ch input[type=range] { flex: 1; min-width: 0; width: 0; margin: 0; }
+  .ch .v { width: 26px; text-align: right; color: #bbb; }
+  .r input { accent-color: #e05050; } .g input { accent-color: #50c060; } .b input { accent-color: #5080e0; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  button { background: #3d3d3d; color: #e6e6e6; border: 1px solid #555; border-radius: 3px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  button:hover { background: #4a4a4a; }
+  .hint { color: #8a8a8a; font-size: 8pt; margin: 2px 0 6px; line-height: 1.4; }
+  body.match .color { opacity: .45; pointer-events: none; }
+  .swatches { display: flex; gap: 6px; margin: 4px 0; }
+  .swatches span { flex: 1; height: 18px; border-radius: 3px; border: 1px solid #555; }
+  #albumBox { display: none; } body.match #albumBox { display: block; }
+</style>
+</head>
+<body>
+  <h3>Key colors</h3>
+  <div class="hint">These apply to every DeckTidal key. Click a swatch for the color wheel, or use the sliders.</div>
+  <div id="colors"></div>
+
+  <div class="row"><input type="checkbox" id="matchArt"><label for="matchArt">Match album art</label></div>
+  <div class="hint">Recolors the keys from the playing album's cover, changing with every album.</div>
+  <div id="albumBox">
+    <div class="swatches" id="albumSwatches"></div>
+    <div class="hint" id="albumNote"></div>
+  </div>
+  <h3>Wave</h3>
+  <div class="row"><input type="checkbox" id="wave"><label for="wave">Wave strip on playback and volume keys</label></div>
+  <div class="row"><label for="waveStyle" style="width:44px;color:#9a9a9a">Style</label>
+    <select id="waveStyle" style="flex:1;background:#3d3d3d;color:#e6e6e6;border:1px solid #4a4a4a;border-radius:3px;padding:3px 5px;font:inherit">
+      <option value="bounceBars">Bouncing mirrored, thin bars</option><option value="bounce">Bouncing mirrored wave</option>
+      <option value="bars">Scrolling thin bars, centred</option><option value="barsBottom">Scrolling thin bars, from the bottom</option><option value="wave">Scrolling wave</option>
+    </select></div>
+  <div class="hint">TIDAL's loudness along the top of previous, play/pause, next and the volume keys, spread over them in reading order. Bouncing styles pulse from the middle out; scrolling styles move from key to key.</div>
+  <div class="row"><button id="reset">Reset to defaults</button></div>
+
+<script>
+  const DEFAULTS = { bg: '#12161e', icon: '#f0f4fa', active: '#28dcdc', inactive: '#6e7682' };
+  const NAMES = [
+    ['bg', 'Background', 'behind every icon'],
+    ['icon', 'Icons', 'normal buttons and text'],
+    ['active', 'Active', 'shuffle, repeat, like when on'],
+    ['inactive', 'Inactive', 'shuffle, repeat, like when off'],
+  ];
+  let ws = null, uuid = null, action = null;
+  let settings = { colors: { ...DEFAULTS }, matchArt: false, wave: true, waveStyle: 'bounceBars' };
+  const $ = (id) => document.getElementById(id);
+  const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join('');
+  const toRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+  // Build the four color blocks.
+  for (const [key, label, desc] of NAMES) {
+    const d = document.createElement('div'); d.className = 'color'; d.id = 'c_' + key;
+    d.innerHTML = `<div class="head"><label>${label} <span class="desc">${desc}</span></label>
+        <input type="color" class="pick"><input type="text" class="hex" maxlength="7"></div>`
+      + ['r', 'g', 'b'].map((ch) => `<div class="ch ${ch}"><b>${ch.toUpperCase()}</b><input type="range" min="0" max="255" class="s_${ch}"><span class="v v_${ch}"></span></div>`).join('');
+    $('colors').appendChild(d);
+    const set = (h, save) => { settings.colors[key] = h; show(key); if (save) send(); };
+    d.querySelector('.pick').addEventListener('input', (e) => set(e.target.value, true));
+    d.querySelector('.hex').addEventListener('change', (e) => {
+      let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v;
+      if (/^#[0-9a-f]{6}$/i.test(v)) set(v.toLowerCase(), true); else show(key);
+    });
+    for (const ch of ['r', 'g', 'b']) d.querySelector('.s_' + ch).addEventListener('input', () => {
+      const [r, g, b] = ['r', 'g', 'b'].map((c) => +d.querySelector('.s_' + c).value);
+      set(toHex(r, g, b), true);
+    });
+  }
+
+  function show(key) {
+    const h = settings.colors[key] || DEFAULTS[key], d = $('c_' + key), rgb = toRgb(h);
+    d.querySelector('.pick').value = h;
+    if (document.activeElement !== d.querySelector('.hex')) d.querySelector('.hex').value = h;
+    ['r', 'g', 'b'].forEach((ch, i) => { d.querySelector('.s_' + ch).value = rgb[i]; d.querySelector('.v_' + ch).textContent = rgb[i]; });
+  }
+  function render() {
+    for (const [key] of NAMES) show(key);
+    $('matchArt').checked = !!settings.matchArt;
+    $('wave').checked = settings.wave !== false;
+    $('waveStyle').value = settings.waveStyle || 'bounceBars';
+    $('waveStyle').disabled = settings.wave === false;
+    document.body.classList.toggle('match', !!settings.matchArt);
+  }
+
+  // Sliders fire many events: save at most every 80 ms.
+  let timer = null;
+  function send() {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (!ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({ event: 'setGlobalSettings', context: uuid, payload: settings }));
+      ws.send(JSON.stringify({ event: 'sendToPlugin', context: uuid, action, payload: { cmd: 'colors', settings } }));
+    }, 80);
+  }
+
+  $('matchArt').addEventListener('change', (e) => { settings.matchArt = e.target.checked; render(); send(); });
+  $('wave').addEventListener('change', (e) => { settings.wave = e.target.checked; render(); send(); });
+  $('waveStyle').addEventListener('change', (e) => { settings.waveStyle = e.target.value; send(); });
+  $('reset').addEventListener('click', () => { settings = { colors: { ...DEFAULTS }, matchArt: false, wave: true, waveStyle: 'bounceBars' }; render(); send(); });
+
+  function showAlbum(p) {
+    $('albumSwatches').innerHTML = p ? NAMES.map(([k, l]) => `<span title="${l}" style="background:${p[k]}"></span>`).join('') : '';
+    $('albumNote').textContent = p ? 'Colors from the current album: background, icons, active, inactive.' : 'No album art right now: your own colors are used.';
+  }
+
+  window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, info, actionInfo) {
+    uuid = inUUID;
+    try { action = JSON.parse(actionInfo).action; } catch (e) {}
+    ws = new WebSocket('ws://127.0.0.1:' + port);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ event: registerEvent, uuid }));
+      ws.send(JSON.stringify({ event: 'getGlobalSettings', context: uuid }));
+      ws.send(JSON.stringify({ event: 'sendToPlugin', context: uuid, action, payload: { cmd: 'hello' } }));
+    };
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.event === 'didReceiveGlobalSettings') {
+        const s = (m.payload && m.payload.settings) || {};
+        settings = { colors: { ...DEFAULTS, ...(s.colors || {}) }, matchArt: !!s.matchArt, wave: s.wave !== false, waveStyle: s.waveStyle || 'bounceBars' };
+        render();
+      } else if (m.event === 'sendToPropertyInspector') {
+        showAlbum(m.payload.palette);
+      }
+    };
+  };
+  render(); showAlbum(null);
+</script>
+</body>
+</html>

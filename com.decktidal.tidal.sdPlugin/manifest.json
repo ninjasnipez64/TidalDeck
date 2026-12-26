@@ -1,0 +1,262 @@
+{
+  "Name": "DeckTidal",
+  "Version": "1.7.3.0",
+  "Author": "DeckTidal",
+  "Description": "Controls the TIDAL desktop app: album art, track title, lyrics, play/pause, previous/next, shuffle, repeat, like, track radio and TIDAL-only volume, in colors you pick or taken from the album art. Never touches other players.",
+  "UUID": "com.decktidal.tidal",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "disabled"
+  },
+  "Icon": "imgs/plugin",
+  "Category": "TIDAL controls",
+  "CategoryIcon": "imgs/category",
+  "Actions": [
+    {
+      "UUID": "com.decktidal.tidal.art",
+      "Name": "Album art",
+      "Tooltip": "The current album cover on this key. Press to start the radio for the song that's playing (TIDAL's Go to track radio, then Play), without bringing TIDAL to the front.",
+      "Icon": "imgs/a_art",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/art",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.artsplit",
+      "Name": "Album art (split)",
+      "Tooltip": "A piece of the album cover. Put several in a block (e.g. 2x2) and the cover spreads across them. Press to bring TIDAL to the front.",
+      "Icon": "imgs/a_artsplit",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/art",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.title",
+      "Name": "Track title",
+      "Tooltip": "Title, artist, time and progress of the playing track. Press to bring TIDAL to the front.",
+      "Icon": "imgs/a_title",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/title",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.lyrics",
+      "Name": "Lyrics",
+      "Tooltip": "The current lyric line: from TIDAL's Now Playing > Lyrics view when it's open, otherwise synced lyrics from lrclib.net. Press to open TIDAL's lyrics view.",
+      "Icon": "imgs/a_lyrics",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/lyrics",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.lyricssplit",
+      "Name": "Lyrics (split)",
+      "Tooltip": "The current lyric line spread across a block of these keys (e.g. a row of 3), words kept whole. Press to open TIDAL's lyrics view.",
+      "Icon": "imgs/a_lyrics",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/lyrics",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.playpause",
+      "Name": "Play / pause",
+      "Tooltip": "Play or pause TIDAL. Hold to open TIDAL.",
+      "Icon": "imgs/a_play",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/play",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/pause",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.prev",
+      "Name": "Previous",
+      "Tooltip": "Previous track. Hold to jump back 10 seconds (keeps going while held).",
+      "Icon": "imgs/a_prev",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/prev",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.next",
+      "Name": "Next",
+      "Tooltip": "Next track. Hold to jump forward 10 seconds (keeps going while held).",
+      "Icon": "imgs/a_next",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/next",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.shuffle",
+      "Name": "Shuffle",
+      "Tooltip": "Turn TIDAL's shuffle on or off. Lit when shuffle is on.",
+      "Icon": "imgs/a_shuffle",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/shuffle_off",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/shuffle_on",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.repeat",
+      "Name": "Repeat",
+      "Tooltip": "Cycle TIDAL's repeat: off, repeat all, repeat one.",
+      "Icon": "imgs/a_repeat",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/repeat_off",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/repeat_all",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/repeat_one",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.like",
+      "Name": "Like",
+      "Tooltip": "Add the playing track to My Collection, or remove it. Filled when it's in your collection.",
+      "Icon": "imgs/a_like",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/like_off",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/like_on",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.voldown",
+      "Name": "Volume down",
+      "Tooltip": "TIDAL volume down (hold to repeat). Press both volume keys together to mute.",
+      "Icon": "imgs/a_voldown",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/voldown",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.volup",
+      "Name": "Volume up",
+      "Tooltip": "TIDAL volume up (hold to repeat). Press both volume keys together to mute.",
+      "Icon": "imgs/a_volup",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/volup",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.decktidal.tidal.radio",
+      "Name": "Track radio",
+      "Tooltip": "Start the radio for the song that's playing (TIDAL's Go to track radio, then Play), without bringing TIDAL to the front.",
+      "Icon": "imgs/a_radio",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/radio",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ],
+  "PropertyInspectorPath": "pi/colors.html"
+}
